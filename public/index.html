@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#4f46e5">
+  <meta name="description" content="Sufle: ezberini ve telaffuzunu kontrol eden, takıldığında fısıldayan ezber asistanı.">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Sufle">
+  <title>Sufle – Ezber Asistanı</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <button id="backBtn" class="icon-btn" hidden aria-label="Geri">‹</button>
+    <h1 id="pageTitle">Sufle</h1>
+    <span id="topActions"></span>
+  </header>
+
+  <main id="view" tabindex="-1">
+    <p class="muted center">Yükleniyor…</p>
+  </main>
+
+  <nav class="bottomnav" aria-label="Ana menü">
+    <a href="#/" data-nav="home"><span class="ico">📚</span><span>Metinlerim</span></a>
+    <a href="#/yeni" data-nav="new"><span class="ico">➕</span><span>Yeni metin</span></a>
+    <a href="#/ayarlar" data-nav="settings"><span class="ico">⚙️</span><span>Ayarlar</span></a>
+  </nav>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <noscript><p class="center">Sufle'nin çalışması için JavaScript gerekli.</p></noscript>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
