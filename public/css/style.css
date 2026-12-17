@@ -271,3 +271,26 @@ video.player { max-height: 50vh; }
   main { padding: 22px; }
   .prompter { font-size: 1.5rem; }
 }
+.toggles { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 10px; }
+
+/* Tatlı menüsü (zorluk modları) */
+.desserts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+@media (max-width: 420px) { .desserts { grid-template-columns: repeat(2, 1fr); } }
+.dessert {
+  display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 6px;
+  border: 1.5px solid var(--line); border-radius: 14px; background: var(--bg); color: var(--text);
+  font: inherit; cursor: pointer; text-align: center;
+}
+.dessert.active { border-color: var(--primary-2); background: var(--primary-soft); box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-2) 25%, transparent); }
+.dessert.locked { opacity: .55; }
+.dessert .d-emoji { font-size: 1.7rem; line-height: 1.1; }
+.dessert .d-name { font-weight: 600; font-size: .85rem; }
+.dessert .d-level { font-size: .75rem; color: var(--muted); }
+.d-desc { margin: 10px 0 0; }
+.hud { display: inline-flex; gap: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.hud .hot { color: var(--bad); animation: pulse 1s infinite; }
+.status.over { color: var(--bad); }
+.status.over .dot { background: var(--bad); }
+.unlock { padding: 10px 12px; border-radius: 12px; background: var(--ok-soft); color: var(--ok); font-weight: 600; }
+.streak { margin-top: 8px !important; color: var(--near) !important; }
+.new-badge { margin-top: 8px !important; padding: 8px 12px; border-radius: 12px; background: var(--primary-soft); color: var(--primary) !important; font-size: .9rem; }

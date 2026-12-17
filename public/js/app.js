@@ -6,6 +6,7 @@ import { speechSupported, ttsSupported, speak } from './speech.js';
 import { mountMediaPicker } from './recorder.js';
 import { renderStandard } from './standard.js';
 import { renderPrompter } from './prompter.js';
+import { DESSERTS, bestByDessert, streakDays } from './modes.js';
 
 const view = $('#view');
 const titleEl = $('#pageTitle');
@@ -67,6 +68,9 @@ async function home() {
     count[a.textId] = (count[a.textId] || 0) + 1;
   }
   texts.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+  const streak = streakDays(attempts);
+  const dessertBest = {};
+  for (const t of texts) dessertBest[t.id] = bestByDessert(attempts.filter((a) => a.textId === t.id));
 
   view.innerHTML = `
     ${speechSupported ? '' : `<div class="card warn">
@@ -75,6 +79,8 @@ async function home() {
     <section class="hero">
       <h2>Ezberle, dinlet, takılma.</h2>
       <p>Metnini ekle, doğru okunuşunu yükle, sonra kendini kaydet. Sufle ezberini ve telaffuzunu kontrol eder; canlı modda takıldığın yerde fısıldar.</p>
+      <p class="new-badge">🆕 v1.1: Sufle modunda <b>Tatlı menüsü</b> 🍮🍨🍫🌋 (Pro zorluk modları)</p>
+      ${streak ? `<p class="streak">🔥 <b>${streak} gün</b> üst üste çalıştın</p>` : ''}
     </section>
     ${texts.length ? `<div class="list">${texts.map((t) => `
       <article class="card text-card">
@@ -87,6 +93,7 @@ async function home() {
           <span class="chip">${esc(langName(t.lang))}</span>
           ${t.refMedia ? '<span class="chip">🔊 örnek okuma</span>' : ''}
           ${count[t.id] ? `<span class="chip score ${scoreClass(best[t.id])}">En iyi: %${best[t.id]}</span>` : ''}
+          ${DESSERTS.filter((d) => dessertBest[t.id][d.id] != null).map((d) => `<span class="chip" title="${esc(d.name)}">${d.emoji} %${dessertBest[t.id][d.id]}</span>`).join('')}
         </div>
         <div class="btns">
           <a class="btn" href="#/metin/${encodeURIComponent(t.id)}/standart">✅ Standart mod</a>
@@ -231,6 +238,8 @@ function settingsView() {
         ${check('correctVoice', 'Doğru telaffuzu sesli söyle')}
         ${check('warnSkipped', 'Atlanan kelimeleri uyar')}
         ${check('hideText', 'Metni varsayılan olarak gizle', 'Sadece söylediğin kelimeler görünür.')}
+        ${check('unlockAll', 'Tüm tatlı modlarını aç', 'Dondurmalı, Çikolatalı (Pro) ve Lav (Uzman) sufleyi kilitsiz kullan.')}
+        <p class="muted small">Bu ayarlar 🍮 Klasik Sufle için geçerli; diğer tatlılar kendi kurallarını kullanır.</p>
       </section>
     </form>
     <section class="card">
@@ -243,7 +252,7 @@ function settingsView() {
         <button class="btn danger" id="wipeBtn">🗑 Tüm verileri sil</button>
       </div>
     </section>
-    <p class="muted small center">Sufle prototip · v1.0</p>`;
+    <p class="muted small center">Sufle prototip · v1.1</p>`;
 
   const form = $('#setForm');
   form.addEventListener('input', (e) => {
@@ -263,16 +272,17 @@ function settingsView() {
   });
 
   $('#exportBtn').addEventListener('click', async () => {
-    const texts = await db.getAll('texts');
-    const data = { app: 'sufle', version: 1, exportedAt: new Date().toISOString(), settings: getSettings(),
-      texts: texts.map(({ refMedia, ...rest }) => rest) };
+    const [texts, attempts] = await Promise.all([db.getAll('texts'), db.getAll('attempts')]);
+    const data = { app: 'sufle', version: 2, exportedAt: new Date().toISOString(), settings: getSettings(),
+      texts: texts.map(({ refMedia, ...rest }) => rest),
+      attempts: attempts.map(({ media, ...rest }) => ({ ...rest, media: null })) };
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
     a.download = `sufle-yedek-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-    toast('Metinler dışa aktarıldı (ses/video kayıtları hariç)');
+    toast('Metinler ve denemeler dışa aktarıldı (ses/video kayıtları hariç)');
   });
 
   $('#importFile').addEventListener('change', async (e) => {
@@ -286,7 +296,13 @@ function settingsView() {
         const old = await db.get('texts', t.id);
         await db.put('texts', { ...t, refMedia: old?.refMedia || null });
       }
-      toast(`${data.texts.length} metin içe aktarıldı`);
+      let na = 0;
+      for (const a of Array.isArray(data.attempts) ? data.attempts : []) {
+        if (!a.id || !a.textId || (await db.get('attempts', a.id))) continue;
+        await db.put('attempts', { ...a, media: null });
+        na++;
+      }
+      toast(`${data.texts.length} metin${na ? `, ${na} deneme` : ''} içe aktarıldı`);
     } catch (err) {
       toast(`İçe aktarılamadı: ${err.message}`);
     }
@@ -322,7 +338,14 @@ async function seed() {
 }
 
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
-  navigator.serviceWorker.register('sw.js').catch(() => {});
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((r) => r.update()).catch(() => {});
+  // Yeni sürüm devreye girince sayfayı bir kez yenile
+  let reloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (reloaded || !navigator.serviceWorker.controller) return;
+    reloaded = true;
+    location.reload();
+  });
 }
 
 seed().catch(console.warn).finally(router);

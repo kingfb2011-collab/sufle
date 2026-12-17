@@ -30,11 +30,23 @@ Sufle, ezber yapan kişilerin metni ezberleyip ezberlemediğini ve telaffuzunu k
 - Oturum sonunda puan, ipucu sayısı, telaffuz düzeltmeleri ve atlanan kelimelerin özeti.
 - Oturum sırasında ekranın kapanmasını engeller (destekleyen cihazlarda).
 
+### 🍽 Tatlı menüsü (zorluk modları)
+Sufle modunda dört seviye var; her biri bir öncekini en az %80 ile bitirince açılır (Ayarlar'dan hepsi açılabilir):
+
+| Mod | Seviye | Kurallar |
+|---|---|---|
+| 🍮 Klasik Sufle | Başlangıç | Kendi ayarların, otomatik fısıltı |
+| 🍨 Dondurmalı Sufle | Orta | Metin gizli, sessiz ipucu (baş harf → kelime), en fazla 5 ipucu, ipucu cezası yüksek |
+| 🍫 Çikolatalı Sufle | Pro | Otomatik ipucu yok, 3 joker, sıkı kontrol, 3 can (atlama = can) |
+| 🌋 Lav Sufle | Uzman | İpucu yok, 1 can (atlama ve telaffuz hatası), süre sınırı (kelime başına ~0,9 sn) |
+
+Modlarda kelimeye dokunarak atlama kapalıdır. Her metin için mod başına en iyi puan ve günlük çalışma serisi (🔥) gösterilir.
+
 ### ⚙️ Ayarlar
 - Varsayılan dil (Türkçe, Arapça, İngilizce, Almanca…)
 - Kontrol hassasiyeti (kolay / orta / sıkı)
 - Takılma süresi, ipucu kelime sayısı, ipucu biçimi, sesli ipucu, telaffuz düzeltme, sesli düzeltme
-- Metinleri dışa/içe aktarma (JSON yedek), tüm verileri silme
+- Metinleri ve denemeleri dışa/içe aktarma (JSON yedek, ses/video hariç), tüm verileri silme
 
 ### Diğer
 - PWA: telefonda "Ana ekrana ekle" ile uygulama gibi açılır, çevrimdışı açılabilir (konuşma tanıma için internet gerekir).
@@ -71,6 +83,7 @@ sufle/
         ├── app.js        # Yönlendirme, metin listesi, metin ekleme/düzenleme, ayarlar
         ├── standard.js   # Standart mod (kayıt, yükleme, kontrol, geçmiş)
         ├── prompter.js   # Sufle modu (canlı takip, ipucu, telaffuz düzeltme)
+        ├── modes.js      # Tatlı menüsü: zorluk modları, kilit, seri
         ├── compare.js    # Karşılaştırma motoru (normalizasyon, hizalama, puanlama)
         ├── speech.js     # Konuşma tanıma + sesli okuma sarmalayıcıları
         ├── recorder.js   # Ses/video kaydı ve dosya seçici
