@@ -33,6 +33,8 @@ export const DEFAULTS = {
   warnSkipped: true,      // atlanan kelimeleri uyar
   hideText: true,         // sufle modunda metni gizle
   ttsRate: 0.9,           // sesli okuma hızı
+  dessert: 'klasik',      // seçili tatlı (zorluk) modu
+  unlockAll: false,       // tüm tatlı modlarını kilitsiz aç
 };
 
 export function getSettings() {

@@ -156,7 +156,7 @@ export function speak(text, lang = 'tr-TR', rate = 0.9) {
     if (!ttsSupported || !text) { resolve(); return; }
     let done = false;
     const finish = () => { if (!done) { done = true; resolve(); } };
-    speechSynthesis.cancel();
+    if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
     u.lang = lang;
     u.rate = rate;
@@ -167,6 +167,18 @@ export function speak(text, lang = 'tr-TR', rate = 0.9) {
     speechSynthesis.speak(u);
     setTimeout(finish, 4000 + text.length * 180);
   });
+}
+
+/** Mobil tarayıcılar ilk konuşmayı bir dokunuş olmadan engeller; dokunuş anında sessiz bir cümleyle kilidi aç. */
+let ttsUnlocked = false;
+export function unlockTts() {
+  if (!ttsSupported || ttsUnlocked) return;
+  ttsUnlocked = true;
+  try {
+    const u = new SpeechSynthesisUtterance(' ');
+    u.volume = 0;
+    speechSynthesis.speak(u);
+  } catch { /* yok say */ }
 }
 
 export function stopSpeaking() {

@@ -1,6 +1,7 @@
 // Standart mod: kendi okumanı kaydet/yükle, ezber ve telaffuz kontrolü yap.
 import { db, uid } from './db.js';
 import { $, esc, toast, fmtDate, fmtDuration, mediaHtml, scoreClass, isVideo } from './ui.js';
+import { dessertById } from './modes.js';
 import { Listener, speechSupported, ttsSupported, speak, stopSpeaking } from './speech.js';
 import { startRecording, recordingSupported, fileToMedia } from './recorder.js';
 import { compareTexts, renderComparison, issueList, tokenize } from './compare.js';
@@ -290,7 +291,7 @@ export function renderStandard(root, text, settings) {
     historyEl.innerHTML = list.map((a) => `
       <div class="hist" data-id="${esc(a.id)}">
         <div class="row between">
-          <span class="small">${fmtDate(a.createdAt)} · ${a.mode === 'sufle' ? kindLabel.sufle : (kindLabel[a.kind] || '')}</span>
+          <span class="small">${fmtDate(a.createdAt)} · ${a.mode === 'sufle' ? `${dessertById(a.dessert).emoji} ${dessertById(a.dessert).name}${a.completed === false ? ' (yarım)' : ''}` : (kindLabel[a.kind] || '')}</span>
           <span class="chip score ${scoreClass(a.scores?.overall ?? 0)}">%${a.scores?.overall ?? 0}</span>
         </div>
         ${a.mode === 'sufle' && a.stats ? `<p class="muted small">${a.stats.hints} ipucu, ${a.stats.corrections} düzeltme, ${a.stats.skipped} atlanan · ${fmtDuration(a.stats.duration)}</p>` : ''}
